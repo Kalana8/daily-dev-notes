@@ -1,0 +1,32 @@
+name: Learning Log
+
+on:
+  schedule:
+    # Times are UTC (Sri Lanka = UTC+5:30). Odd minutes avoid GitHub's busy top-of-hour.
+    - cron: "17 1 * * *"
+    - cron: "43 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set git identity (must match your GitHub account to count)
+        run: |
+          git config user.name  "${{ vars.GIT_NAME  || github.repository_owner }}"
+          git config user.email "${{ vars.GIT_EMAIL || format('{0}+{1}@users.noreply.github.com', github.repository_owner_id, github.repository_owner) }}"
+
+      - name: Generate update
+        run: python3 scripts/learning_log.py
+
+      - name: Commit and push
+        run: |
+          bash scripts/commit_and_push.sh "docs(log): add learning note"

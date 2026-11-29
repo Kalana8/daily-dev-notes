@@ -1,0 +1,32 @@
+name: Snippet of the Day
+
+on:
+  schedule:
+    # Times are UTC (Sri Lanka = UTC+5:30).
+    - cron: "29 3 * * *"
+    - cron: "11 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set git identity (must match your GitHub account to count)
+        run: |
+          git config user.name  "${{ vars.GIT_NAME  || github.repository_owner }}"
+          git config user.email "${{ vars.GIT_EMAIL || format('{0}+{1}@users.noreply.github.com', github.repository_owner_id, github.repository_owner) }}"
+
+      - name: Generate update
+        run: python3 scripts/snippet.py
+
+      - name: Commit and push
+        run: |
+          bash scripts/commit_and_push.sh "feat(snippets): add code snippet"

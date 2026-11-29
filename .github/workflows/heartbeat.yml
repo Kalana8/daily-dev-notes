@@ -1,0 +1,33 @@
+name: Heartbeat
+
+on:
+  schedule:
+    # Times are UTC. Three runs a day so a single dropped run never breaks the streak.
+    - cron: "7 5 * * *"
+    - cron: "37 13 * * *"
+    - cron: "53 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set git identity (must match your GitHub account to count)
+        run: |
+          git config user.name  "${{ vars.GIT_NAME  || github.repository_owner }}"
+          git config user.email "${{ vars.GIT_EMAIL || format('{0}+{1}@users.noreply.github.com', github.repository_owner_id, github.repository_owner) }}"
+
+      - name: Generate update
+        run: python3 scripts/heartbeat.py
+
+      - name: Commit and push
+        run: |
+          bash scripts/commit_and_push.sh "chore(heartbeat): daily check-in"
