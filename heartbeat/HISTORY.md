@@ -3,3 +3,4 @@
 | Run | Time (UTC) | Trigger |
 |---|---|---|
 | 1 | 2026-11-29 16:49 | workflow_dispatch |
+| 2 | 2026-11-30 00:55 | schedule |
